@@ -150,8 +150,11 @@ $('oyun').addEventListener('click',e=>{if(mesgul||bitti)return;const b=e.target.
   mesgul=true;const j=jeton;dokun(k).catch(yut).finally(()=>{if(j==jeton){mesgul=false;if(sahne.t)yaz(sahne.t[A.dil])}})});
 $('yazi').onclick=()=>{if(!mesgul&&ekran!='sayi')anlat()};
 $('geri').onclick=()=>cevir(-1);$('ileri').onclick=()=>{if(ekran=='sayi'){el_++;sayiAc()}else cevir(1)};$('evb').onclick=evAc;
-const basili=(b,ms,f)=>{let t;const bas=()=>{b.classList.add('bas');clearTimeout(t);t=setTimeout(()=>{birak();f()},ms)},birak=()=>{clearTimeout(t);b.classList.remove('bas')};
-  b.addEventListener('pointerdown',bas);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,birak));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if(e.key=='Enter')f()})};
+// Uzun basınca açılan ekranda, parmak kalkarken oluşan dokunuş altta kalan düğmeye geçmesin
+const yutDokunus=()=>{const y=e=>{e.preventDefault();e.stopPropagation()},bit=()=>{['pointerup','pointercancel'].forEach(x=>removeEventListener(x,bit,true));setTimeout(()=>removeEventListener('click',y,true),350)};
+  addEventListener('click',y,true);['pointerup','pointercancel'].forEach(x=>addEventListener(x,bit,true))};
+const basili=(b,ms,f)=>{let t;const bas=()=>{b.classList.add('bas');clearTimeout(t);t=setTimeout(()=>{birak();yutDokunus();f()},ms)},birak=()=>{clearTimeout(t);b.classList.remove('bas')};
+  b.addEventListener('pointerdown',bas);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,birak));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();f()}})};
 
 /* ---------- Süre: yalnızca oyun açıkken sayar ---------- */
 let gun=new Date().toDateString(); // yeni günde süre baştan başlar
@@ -200,10 +203,14 @@ $('ayar').addEventListener('click',e=>{const b=e.target.closest('.sec button');i
   if(a=='dil'){sesCiz();kartlar();if(!kayitci)kayitCiz()}if(['ses','hiz','dil'].includes(a))soyle(kelime('yellow'),null,null,'yellow')});
 $('kapat').onclick=()=>$('ayar').close();$('ayar').addEventListener('close',()=>{kayitBitir(true);sus()});
 basili($('kose'),1500,()=>{sesCiz();kayitCiz();mesaj('');$('ayar').showModal()});
+/* ---------- Karşılama: ilk açılışta bir kez, sonra ayarlardan ---------- */
+$('tbahce').innerHTML=['bee','bunny','cat','lion'].map(k=>svg(D[k])).join('');
+$('basla').onclick=()=>$('tanit').close();$('tanit').addEventListener('close',()=>{if(!A.tanit){A.tanit=1;sakla()}});
+$('nasil').onclick=()=>{if(kayitci)return;sus();$('tanit').showModal();$('tanit').scrollTop=0};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){kayitBitir(true);sus()}});
 
 $('gun').innerHTML=arkaplan(0);$('gece').innerHTML=arkaplan(1);document.querySelector('.ari').innerHTML=svg(D.bee);
 $('yagmur').innerHTML=Array.from({length:34},(_,i)=>`<i class="damla" style="left:${(i*29.7)%100}%;animation-delay:${-(i*.37%1.7).toFixed(2)}s"></i>`).join('');
-window.speechSynthesis?.getVoices();sesCiz();evAc();
+window.speechSynthesis?.getVoices();sesCiz();evAc();if(!A.tanit)$('tanit').showModal();
 if('serviceWorker' in navigator&&self===top&&/github\.io$|^127\.0\.0\.1$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
