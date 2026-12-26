@@ -95,11 +95,11 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .kart .wlk,.kart .slp,.kart .ec,.ari .ec{display:none}
 .kart[data-e=sayi] div svg{max-width:86%}
 .hayal svg{filter:brightness(0) invert(1);opacity:.6}
-#rakam{position:absolute;z-index:1;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 66px);text-align:center;font-weight:700;font-size:clamp(84px,min(34cqw,19cqh),190px);line-height:1;text-shadow:4px 6px 0 #ffffff8c;opacity:0;pointer-events:none}
+#rakam{position:absolute;z-index:1;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 88px);text-align:center;font-weight:700;font-size:clamp(84px,min(34cqw,19cqh),190px);line-height:1;text-shadow:4px 6px 0 #ffffff8c;opacity:0;pointer-events:none}
 #rakam.ac{opacity:1;animation:rak .9s cubic-bezier(.22,1,.36,1)}
 @keyframes rak{from{opacity:0;transform:translateY(18%) scale(.8)}}
 .kart b{position:absolute;z-index:2;left:14px;right:10px;top:11px;font-size:clamp(17px,4.6cqw,25px);line-height:1.1}
-@container (min-width:640px){#kart{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.kart{height:clamp(130px,34cqh,270px)}}
+@container (min-width:640px){#rakam{top:calc(max(14px,env(safe-area-inset-top)) + 66px)}#kart{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.kart{height:clamp(130px,34cqh,270px)}}
 dialog{border:0;padding:0;width:min(640px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 auto;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 dialog::backdrop{background:#2d2350b0}
 .ust{position:sticky;top:0;z-index:2;background:var(--sky);display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 18px 12px}
@@ -112,6 +112,9 @@ details{border-radius:18px;background:#eef8fb;margin:8px 0;padding:0 14px}summar
 .kay{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 0;border-top:1px solid #c9e2ea}.kay span{flex:1 1 130px;font-size:16px}
 .kay button,.kay label{min-height:44px;padding:0 13px;border-radius:22px;background:#fff;font-size:15px;display:inline-flex;align-items:center;cursor:pointer}
 .kay .var{background:var(--leaf);color:#fff}.kay .kaydet.on{background:#c9303f;color:#fff}
+.kay .kaydet{touch-action:none;user-select:none;-webkit-user-select:none}
+#kayitta{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 18px 12px;background:#c9303f;color:#fff;font-size:18px;line-height:1.2}#kayitta i{flex:none;width:18px;height:18px;border-radius:50%;background:#fff;animation:kyt 1s ease-in-out infinite alternate}#kayitSure{margin-left:auto;white-space:nowrap}
+@keyframes kyt{to{opacity:.35}}
 .kay input{position:absolute;opacity:0;width:1px;height:1px}.kay label:focus-within{outline:3px solid var(--ink)}
 #mesaj{position:sticky;bottom:10px;margin:14px 0 0;padding:12px 16px;border-radius:18px;background:var(--ink);color:#fff}
 #bit{position:absolute;inset:0;z-index:140}
@@ -132,7 +135,7 @@ details{border-radius:18px;background:#eef8fb;margin:8px 0;padding:0 14px}summar
 <section id="ev"><header><h1>MumuMumu Bahçesi</h1><button class="yuv" id="kose" aria-label="Ebeveyn köşesi, basılı tut"><svg viewBox="0 0 30 30" fill="none" stroke="#2d2350" stroke-width="3" stroke-linecap="round"><path d="M3 8h13M23 8h4M3 22h4M14 22h13"/><circle cx="19.500" cy="8" r="3.500"/><circle cx="10.500" cy="22" r="3.500"/></svg></button></header><div id="kart"></div></section>
 <section id="bit" hidden><button id="uyan">Ebeveyn: 2 saniye basılı tut</button></section>
 </main>
-<dialog id="ayar" aria-labelledby="ab"><div class="ust"><h2 id="ab">Ebeveyn köşesi</h2><button id="kapat">Kapat</button></div>
+<dialog id="ayar" aria-labelledby="ab"><div class="ust"><h2 id="ab">Ebeveyn köşesi</h2><button id="kapat">Kapat</button><div id="kayitta" hidden><i></i><b>Kayıt yapılıyor. Bırakınca durur.</b><span id="kayitSure"></span></div></div>
 <div class="ic">
 <h3>Dil</h3><div class="sec" data-a="dil"><button data-v="en">English</button><button data-v="tr">Türkçe</button></div>
 <h3>Ses</h3><div class="sec" data-a="ses" id="sesler"></div><p>Dokununca örneği duyarsınız. Kadın sesi yalnızca İngilizcededir. Kendi kaydınız olan kelimede her zaman sizin sesiniz çalar.</p>
@@ -140,8 +143,8 @@ details{border-radius:18px;background:#eef8fb;margin:8px 0;padding:0 14px}summar
 <h3>Balon sayısı</h3><div class="sec" data-a="balon"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
 <h3>Kaça kadar sayalım</h3><div class="sec" data-a="say"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div>
 <h3>Oyun süresi</h3><div class="sec" data-a="sure"><button data-v="5">5 dakika</button><button data-v="10">10 dakika</button><button data-v="15">15 dakika</button></div>
-<h3>Kendi sesiniz</h3><p>Kelimeyi ve yanındaki kısa cümleyi yumuşak bir sesle söyleyin. Kayıtlar yalnızca bu cihazda, bu tarayıcıda durur. Mikrofon açılmazsa telefonun ses kaydedicisiyle çekip “Dosya” ile ekleyin.</p><div id="kayitlar"></div>
-<h3>Neler değişti</h3><p><b>Sürüm 1.3</b></p><p>İngilizcede yeni, yumuşak bir kadın sesi var. İnternet yavaşken de hemen konuşur.</p><p><b>Sürüm 1.2</b></p><p>Yeni oyun: Sayılar. Dokundukça arılar, kediler, havuçlar, balonlar ve toplar birlikte sayılır. Kaça kadar sayılacağı buradan seçilir.</p><p><b>Sürüm 1.1</b></p><p>Hayvanlar artık gerçek sesleriyle konuşuyor. Arabanın kornası, suyun ve havucun sesi de gerçek kayıt.</p><p><b>Sürüm 1.0</b></p><p>Balonlar ve 10 hayvanla iki oyun, beş hareketli hikaye, örgü aslan ile tavşan, daha yumuşak ses, kendi sesini ekleme ve süre bitince uyku ekranı.</p>
+<h3>Kendi sesiniz</h3><p>“Kaydet”e basılı tutun, kelimeyi ve yanındaki kısa cümleyi yumuşak bir sesle söyleyin, bitince bırakın. Üstte kırmızı şerit görünürken kayıt yapılıyordur; bir kayıt en fazla 8 saniye sürer. Kayıtlar yalnızca bu cihazda, bu tarayıcıda durur. Mikrofon açılmazsa telefonun ses kaydedicisiyle çekip “Dosya” ile ekleyin.</p><div id="kayitlar"></div>
+<h3>Neler değişti</h3><p><b>Sürüm 1.4</b></p><p>Ses kaydı artık yalnızca “Kaydet”e basılı tutarken sürer ve üstte kırmızı şeritle görünür. Oyun süresi her gün baştan başlar. Kuyruk sahnesinde kuyruk daha iyi görünür, sayılarda yazı rakamı kapatmaz.</p><p><b>Sürüm 1.3</b></p><p>İngilizcede yeni, yumuşak bir kadın sesi var. İnternet yavaşken de hemen konuşur.</p><p><b>Sürüm 1.2</b></p><p>Yeni oyun: Sayılar. Dokundukça arılar, kediler, havuçlar, balonlar ve toplar birlikte sayılır. Kaça kadar sayılacağı buradan seçilir.</p><p><b>Sürüm 1.1</b></p><p>Hayvanlar artık gerçek sesleriyle konuşuyor. Arabanın kornası, suyun ve havucun sesi de gerçek kayıt.</p><p><b>Sürüm 1.0</b></p><p>Balonlar ve 10 hayvanla iki oyun, beş hareketli hikaye, örgü aslan ile tavşan, daha yumuşak ses, kendi sesini ekleme ve süre bitince uyku ekranı.</p>
 <h3>Ses kaynakları</h3><p>Hepsi serbest kullanıma açık (CC0) kayıtlardır: DrDufus, peridactyloptrix, JosephSardin, ivolipa, DrMaysta, mikewest, foxen10, felix.blume, sonicmariobrotha, AntumDeluge, Adam_N. İngilizce kadın sesi Kokoro (Apache 2.0) ile üretildi. Yazı tipi Grandstander (SIL OFL 1.1).</p>
 <p><claude-share></claude-share></p>
 <div id="mesaj" role="status" hidden></div>

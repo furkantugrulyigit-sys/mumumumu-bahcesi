@@ -1,5 +1,5 @@
 // Her yayında sürümü artır (C). Yeni ses veya dosya eklenirse listeye de yaz.
-const C='mumu-v1.3';
+const C='mumu-v1.4';
 const EN=["apple","ball","balon","banana","bee","blue","bunny","bush","bye","car","carrot","cat","cloud","cow","dad","dog","duck","fish","flower","grass","green","h0-0","h0-1","h0-2","h0-3","h0-4","h0-5","h1-0","h1-1","h1-2","h1-3","h1-4","h1-5","h2-0","h2-1","h2-2","h2-3","h2-4","h2-5","h3-0","h3-1","h3-2","h3-3","h3-4","h3-5","h4-0","h4-1","h4-2","h4-3","h4-4","h4-5","horse","house","lion","milk","mom","n1","n10","n2","n3","n4","n5","n6","n7","n8","n9","one","orange","purple","rainbow","red","s0-1","s0-10","s0-2","s0-3","s0-4","s0-5","s0-6","s0-7","s0-8","s0-9","s1-1","s1-10","s1-2","s1-3","s1-4","s1-5","s1-6","s1-7","s1-8","s1-9","s2-1","s2-10","s2-2","s2-3","s2-4","s2-5","s2-6","s2-7","s2-8","s2-9","s3-1","s3-10","s3-2","s3-3","s3-4","s3-5","s3-6","s3-7","s3-8","s3-9","s4-1","s4-10","s4-2","s4-3","s4-4","s4-5","s4-6","s4-7","s4-8","s4-9","sheep","three","tree","two","umbrella","water","yellow"];
 const A=['./','index.html','cizim.js','icerik.js','uygulama.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',
  ...['latin-600','latin-700','latin-ext-600','latin-ext-700'].map(x=>'yazi/grandstander-'+x+'-normal.woff2'),

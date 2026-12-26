@@ -154,7 +154,8 @@ const basili=(b,ms,f)=>{let t;const bas=()=>{b.classList.add('bas');clearTimeout
   b.addEventListener('pointerdown',bas);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,birak));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if(e.key=='Enter')f()})};
 
 /* ---------- Süre: yalnızca oyun açıkken sayar ---------- */
-setInterval(()=>{if(ekran=='ev'||bitti||document.hidden||$('ayar').open)return;gecen++;if(gecen>=A.sure*60&&!mesgul)uyku()},1000);
+let gun=new Date().toDateString(); // yeni günde süre baştan başlar
+setInterval(()=>{const b=new Date().toDateString();if(b!=gun){gun=b;gecen=0}if(ekran=='ev'||bitti||document.hidden||$('ayar').open)return;gecen++;if(gecen>=A.sure*60&&!mesgul)uyku()},1000);
 async function uyku(){jeton++;bitti=true;mesgul=true;kur('uyku');$('evb').hidden=true;$('bit').hidden=false;$('sahne').classList.add('gece');sahne={};
   $('oyun').innerHTML=[['bunny',26,20,28,{p:'sleep'}],['lion',74,20,30,{p:'sleep'}],['cat',50,14,34,{p:'sleep'}],['flower',90,16,16],['bee',90,16,13,{h:23,p:'sleep'}]].map(oyuncu).join('');
   $('yazi').hidden=false;yaz(kelime('bye')[0]);await bekle(1500);soyle(kelime('bye'),A.dil+':bye')}
@@ -164,28 +165,42 @@ basili($('uyan'),2000,()=>{gecen=0;bitti=false;$('bit').hidden=true;evAc()});
 const mesaj=t=>{$('mesaj').textContent=t;$('mesaj').hidden=!t;clearTimeout(mesaj.t);if(t)mesaj.t=setTimeout(()=>mesaj(''),7000)};
 function sesCiz(){const l=SESLER.filter(([v])=>v=='telefon'||v=='kadin'&&A.dil=='en'||tts&&v!='kadin');$('sesler').innerHTML=l.map(([v,a])=>`<button data-v="${v}">${a}</button>`).join('');isaret()}
 function isaret(){document.querySelectorAll('.sec').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(A[s.dataset.a])==b.dataset.v||s.dataset.a=='ses'&&b==s.lastElementChild&&![...s.children].some(x=>x.dataset.v==A.ses))))}
-let mik=true,kayitci=null;
+const mik=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);let kayitci=null;
 function kayitCiz(){const ac=new Set([...document.querySelectorAll('#kayitlar details[open]')].map(d=>d.dataset.g));
   const hy=['bee','cat','bunny','lion','cow','dog','duck','sheep','horse','fish'],rk=Object.keys(RENK);
   const gr=[['Renkler',rk],['Hayvanlar',hy],['Sayılar',SAYI.en.map((_,i)=>'n'+(i+1))],['Diğer kelimeler',Object.keys(SOZ).filter(k=>!/^n\d/.test(k)&&k!='balon'&&!rk.includes(k)&&!hy.includes(k))],...HIKAYE.map((h,i)=>[h.ad[A.dil],h.s.map((_,n)=>`h${i}-${n}`)])];
   const metin=k=>/^h\d/.test(k)?HIKAYE[+k[1]].s[+k[3]].t[A.dil]:SOZ[k][A.dil].join(' ');
   $('kayitlar').innerHTML=gr.map(([ad,l],i)=>`<details data-g="${i}"${ac.has(''+i)?' open':''}><summary><span>${ad}</span><span>${l.filter(k=>KAY.has(A.dil+':'+k)).length} / ${l.length}</span></summary>${l.map(k=>{const v=KAY.has(A.dil+':'+k);return `<div class="kay" data-c="${A.dil}:${k}"><span lang="${A.dil}">${metin(k)}</span>${mik?'<button class="kaydet">Kaydet</button>':''}<label>Dosya<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg"></label>${v?'<button class="dinle var">Dinle</button><button class="sil">Sil</button>':''}</div>`}).join('')}</details>`).join('')}
 async function kaydiSakla(c,b){try{await dbIs('readwrite',s=>s.put(b,c));KAY.set(c,b);mesaj('Kaydedildi. “Dinle” ile kontrol edin.')}catch{KAY.set(c,b);mesaj('Bu tarayıcı kalıcı kayda izin vermedi; kayıt sayfa kapanınca silinir.')}kayitCiz()}
+/* Kayıt yalnızca düğme basılıyken sürer. kayitci: {iptal, r, akis}. Yarıda kesilen kayıt saklanmaz, eskisinin üstüne yazmaz. */
+const oturum=t=>{try{navigator.audioSession.type=t}catch{}}; // iPhone "playback" türündeyken mikrofonu reddeder
 async function kaydet(b,c){
-  if(kayitci){kayitci.stop();return}
-  try{sus();const a=await navigator.mediaDevices.getUserMedia({audio:true}),r=kayitci=new MediaRecorder(a),p=[];
-    r.ondataavailable=e=>p.push(e.data);r.onstop=()=>{a.getTracks().forEach(t=>t.stop());kayitci=null;kaydiSakla(c,new Blob(p,{type:r.mimeType}))};
-    r.start();b.textContent='Bitir';b.classList.add('on');setTimeout(()=>{if(r.state=='recording')r.stop()},8000)}
-  catch{kayitci=null;mik=false;kayitCiz();mesaj('Mikrofon burada açılamadı. Ses kaydedicinizle çekip “Dosya” ile ekleyin.')}}
+  if(kayitci)return;
+  const k=kayitci={iptal:false,r:null,akis:null},birak=()=>{k.akis?.getTracks().forEach(t=>t.stop());clearInterval(k.sayac);clearTimeout(k.son);b.classList.remove('on');$('kayitta').hidden=true;oturum('playback');if(kayitci==k)kayitci=null};
+  sus();mesaj('');b.classList.add('on');
+  try{oturum('play-and-record');k.akis=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(k.iptal){birak();if($('ayar').open&&!document.hidden)mesaj('Mikrofon hazır. Şimdi “Kaydet”e basılı tutup söyleyin.');return}
+    const r=k.r=new MediaRecorder(k.akis),p=[];r.ondataavailable=e=>p.push(e.data);
+    r.onstop=()=>{const sure=performance.now()-k.bas;if(!k.iptal)k.at=true;birak();
+      if(k.at){if($('ayar').open)mesaj('Kayıt yarıda kesildi, saklanmadı.')}else if(sure<400)mesaj('Çok kısa oldu. Söylerken düğmeye basılı tutun.');else kaydiSakla(c,new Blob(p,{type:r.mimeType}))};
+    r.start();k.bas=performance.now();$('kayitta').hidden=false;const yazSure=()=>$('kayitSure').textContent=Math.floor((performance.now()-k.bas)/1000)+' sn';yazSure();k.sayac=setInterval(yazSure,250);k.son=setTimeout(()=>kayitBitir(),8000)}
+  catch{birak();if(!k.iptal||$('ayar').open)mesaj('Mikrofon burada açılamadı. Tarayıcının mikrofon iznine bakın ya da ses kaydedicinizle çekip “Dosya” ile ekleyin.')}}
+function kayitBitir(at=false){const k=kayitci;if(!k||k.iptal)return;k.iptal=true;k.at=at;
+  if(k.r?.state=='recording'){k.r.stop();k.akis.getTracks().forEach(t=>t.stop());$('kayitta').hidden=true}}
+$('kayitlar').addEventListener('pointerdown',e=>{const b=e.target.closest('.kaydet');if(!b||!e.isPrimary||e.button)return;try{b.setPointerCapture(e.pointerId)}catch{}kaydet(b,b.closest('.kay').dataset.c)});
+$('kayitlar').addEventListener('keydown',e=>{const b=e.target.closest('.kaydet');if(b&&!e.repeat&&(e.key==' '||e.key=='Enter')){e.preventDefault();kaydet(b,b.closest('.kay').dataset.c)}});
+addEventListener('keyup',e=>{if(e.key==' '||e.key=='Enter')kayitBitir()});
+addEventListener('pointerup',()=>kayitBitir());['pointercancel','blur','pagehide','resize'].forEach(x=>addEventListener(x,()=>kayitBitir(true)));
+$('kayitlar').addEventListener('contextmenu',e=>{if(e.target.closest('.kaydet'))e.preventDefault()});
 $('kayitlar').addEventListener('click',async e=>{const r=e.target.closest('.kay'),b=e.target.closest('button');if(!r||!b)return;const c=r.dataset.c;
-  if(b.classList.contains('kaydet'))kaydet(b,c);else if(kayitci)return;
-  else if(b.classList.contains('dinle'))soyle([''],c);else{try{await dbIs('readwrite',s=>s.delete(c))}catch{}KAY.delete(c);kayitCiz()}});
+  if(b.classList.contains('kaydet')||kayitci)return;
+  if(b.classList.contains('dinle'))soyle([''],c);else{try{await dbIs('readwrite',s=>s.delete(c))}catch{}KAY.delete(c);kayitCiz()}});
 $('kayitlar').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)kaydiSakla(e.target.closest('.kay').dataset.c,f)});
-$('ayar').addEventListener('click',e=>{const b=e.target.closest('.sec button');if(!b)return;const a=b.parentNode.dataset.a,v=b.dataset.v;A[a]=isNaN(v)?v:+v;sakla();isaret();
+$('ayar').addEventListener('click',e=>{const b=e.target.closest('.sec button');if(!b||kayitci)return;const a=b.parentNode.dataset.a,v=b.dataset.v;A[a]=isNaN(v)?v:+v;sakla();isaret();
   if(a=='dil'){sesCiz();kartlar();if(!kayitci)kayitCiz()}if(['ses','hiz','dil'].includes(a))soyle(kelime('yellow'),null,null,'yellow')});
-$('kapat').onclick=()=>$('ayar').close();$('ayar').addEventListener('close',()=>{kayitci?.stop();sus()});
+$('kapat').onclick=()=>$('ayar').close();$('ayar').addEventListener('close',()=>{kayitBitir(true);sus()});
 basili($('kose'),1500,()=>{sesCiz();kayitCiz();mesaj('');$('ayar').showModal()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sus()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){kayitBitir(true);sus()}});
 
 $('gun').innerHTML=arkaplan(0);$('gece').innerHTML=arkaplan(1);document.querySelector('.ari').innerHTML=svg(D.bee);
 $('yagmur').innerHTML=Array.from({length:34},(_,i)=>`<i class="damla" style="left:${(i*29.7)%100}%;animation-delay:${-(i*.37%1.7).toFixed(2)}s"></i>`).join('');
