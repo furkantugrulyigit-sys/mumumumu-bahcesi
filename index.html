@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>MumuMumu Bahçesi</title>
+<meta name="claude:search" content="Küçük çocuklar için ebeveyn eşliğinde oynanan sesli bahçe oyunu. Balonlara dokununca renk adı, çiçeklere dokununca sayılar, hayvanlara dokununca hayvan adı söylenir; arı, kediler, örgü aslan ve tavşanla beş hareketli hikaye vardır. İngilizce ve Türkçe, kesme kağıt görünümünde. Toddler colors, animals and tap-to-hear animated stories.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#8fd3e8">
+<style>
+@font-face{font-family:Grandstander;font-weight:600;font-display:swap;src:url(yazi/grandstander-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:Grandstander;font-weight:600;font-display:swap;src:url(yazi/grandstander-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F}
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(yazi/grandstander-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(yazi/grandstander-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F}
+:root{color-scheme:light;--ink:#2d2350;--sky:#8fd3e8;--leaf:#2f7d4f;--sun:#ffd04f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:600 17px/1.4 Grandstander,"Trebuchet MS",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ink);outline-offset:2px;border-radius:16px}
+[hidden]{display:none!important}
+#sahne{position:fixed;inset:0;overflow:hidden;container-type:size}
+#sahne svg{display:block;width:100%;height:100%;overflow:visible}
+.kat{position:absolute;inset:0}
+#gece{opacity:0;transition:opacity 3s}.gece #gece{opacity:1}
+#boya{clip-path:circle(0 at var(--bx,50%) var(--by,50%));transition:clip-path 1.4s cubic-bezier(.22,.8,.25,1);pointer-events:none}
+#boya.ac{clip-path:circle(150% at var(--bx,50%) var(--by,50%))}
+#oyun{transition:opacity .4s}#oyun.gec{opacity:0}
+.o{--u:min(1cqw,.62cqh);position:absolute;width:calc(var(--s)*var(--u));left:calc(var(--x)*1% + var(--dx,0)*var(--u));bottom:calc(var(--y)*1% + var(--h,0)*var(--u));translate:-50% 0;transition:opacity 1.6s}
+.o span{display:block;scale:var(--f,1) 1}
+.o svg{transform-origin:50% 100%}
+.o .ec,.o .wlk,.o .slp{display:none}
+.o[data-p=walk] .wlk,.o[data-p=sleep] .slp,.o[data-p=sleep] .ec{display:inline}
+.o[data-p=walk] .sit,.o[data-p=sleep] .sit,.o[data-p=sleep] .eo{display:none}
+.o .l0,.o .l1{animation:adim .7s ease-in-out infinite alternate paused}.o .l1{animation-direction:alternate-reverse}
+.o[data-p=walk] .l0,.o[data-p=walk] .l1{animation-play-state:running}
+.o:not([data-p=walk]) .lg{animation:none}
+.o[data-p=walk] svg{animation:sek .7s ease-in-out infinite}
+.wg{animation:kanat .16s linear infinite alternate}.o[data-p=sleep] .wg{animation:none}
+.o[data-k=bee]:not([data-p=sleep]) svg{animation:suzul 2.4s ease-in-out infinite alternate}
+.o[data-k=cloud] svg{animation:suzul 5s ease-in-out infinite alternate}
+.a-hop svg{animation:zipla .7s ease-in-out infinite!important}
+.a-swim svg{animation:yuz 1.4s ease-in-out infinite!important}.a-swim .tl{animation:kuyruk .5s ease-in-out infinite alternate}
+.a-roll svg{transform-origin:50% 50%;animation:don 1.8s linear infinite}.a-roll.ters svg{animation-direction:reverse}
+.a-dance svg{animation:dans 1.3s ease-in-out infinite!important}
+.a-shake svg{animation:titre .45s ease-in-out infinite}
+.a-wag .tl{animation:kuyruk .5s ease-in-out infinite alternate}
+.a-eat .hd{animation:ye 1.8s ease-in-out infinite}
+.a-wave .ar2{animation:salla 1.1s ease-in-out infinite}
+.a-drive .wh{animation:don 1s linear infinite}.a-drive svg{animation:sek .6s ease-in-out infinite}
+@keyframes adim{from{transform:rotate(17deg)}to{transform:rotate(-17deg)}}
+@keyframes sek{50%{transform:translateY(-3%)}}
+@keyframes kanat{to{transform:scaleY(.72)}}
+@keyframes suzul{from{transform:translateY(-5%)}to{transform:translateY(5%)}}
+@keyframes zipla{0%,100%{transform:none}12%{transform:scale(1.04,.94)}50%{transform:translateY(-19%)}}
+@keyframes yuz{50%{transform:translateY(-4%) rotate(-3deg)}}
+@keyframes don{to{transform:rotate(360deg)}}
+@keyframes dans{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}25%,75%{transform:translateY(-6%)}}
+@keyframes titre{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes kuyruk{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes ye{0%,100%{transform:none}35%,70%{transform:rotate(52deg)}52%{transform:rotate(44deg)}}
+@keyframes salla{0%,100%{transform:rotate(-95deg)}50%{transform:rotate(-135deg)}}
+.b{position:absolute;translate:-50% 0;width:min(29cqw,36cqh);aspect-ratio:2/3;left:var(--l);top:var(--t);transform-origin:50% 40%;transition:opacity .8s,scale 1.1s cubic-bezier(.22,1,.36,1),left 1.1s cubic-bezier(.22,1,.36,1),top 1.1s cubic-bezier(.22,1,.36,1)}
+.b svg{animation:balon 6s ease-in-out infinite alternate}
+.b:nth-of-type(2n) svg{animation-duration:7.5s;animation-delay:-3s}
+.b.ac{left:50%;top:17%;scale:1.4;z-index:99}.b.ac .ip{opacity:0}
+.mesgul .b:not(.ac),.mesgul .o{opacity:0}
+.yeni{animation:gir 1.6s both}
+@keyframes balon{from{transform:translateY(-4%) rotate(-2deg)}to{transform:translateY(4%) rotate(2deg)}}
+@keyframes gir{from{opacity:0;transform:translateY(50%)}}
+@container (min-width:640px){.b{left:var(--lw);top:var(--tw)}}
+.damla{position:absolute;top:-6%;width:5px;height:4.5%;border-radius:3px;background:#fff;opacity:.55;animation:yag 1.7s linear infinite}
+@keyframes yag{to{transform:translateY(115cqh)}}
+#yagmur{pointer-events:none;background:#3f5f8f38}
+.duy{position:absolute;z-index:120;left:50%;translate:-50% 0;top:max(14px,env(safe-area-inset-top));width:max-content;max-width:calc(100% - 156px);min-height:60px;padding:9px 22px 6px;border-radius:30px;background:#fff;font-weight:700;font-size:clamp(23px,7.4cqmin,46px);line-height:1.12;text-wrap:balance}
+#kelime{position:absolute;left:0;right:0;bottom:11%;z-index:110;text-align:center;font-weight:700;font-size:clamp(50px,16cqmin,110px);line-height:1;opacity:0;transition:opacity .6s;pointer-events:none}#kelime.ac{opacity:1}
+.yuv{position:absolute;z-index:120;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.yuv svg{width:30px!important;height:30px!important}
+#evb{left:14px;top:max(14px,env(safe-area-inset-top))}
+#geri,#ileri{bottom:14px;width:68px;height:68px}#geri{left:14px}#ileri{right:14px;background:var(--sun)}
+#ileri .ari{position:absolute;width:52px;height:43px;right:4px;top:-34px;opacity:0;transition:opacity .8s;pointer-events:none}
+#ileri .ari svg{width:100%!important;height:100%!important;animation:suzul 1.6s ease-in-out infinite alternate}
+#ileri.hazir .ari{opacity:1}
+#nokta{position:absolute;z-index:115;bottom:38px;left:50%;translate:-50% 0;display:flex;gap:9px}
+#nokta i{width:11px;height:11px;border-radius:50%;background:#fff;opacity:.5}#nokta i.on{opacity:1;background:var(--sun);scale:1.35}
+#ev{position:absolute;inset:0;z-index:130;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 28px;touch-action:pan-y}
+#ev header{display:flex;align-items:center;justify-content:space-between;max-width:1040px;margin:0 auto 12px}
+#ev h1{margin:0;font-size:clamp(32px,9vw,50px);line-height:1;font-weight:700}
+#kose{position:static;overflow:hidden;flex:none;position:relative}
+#kose::before{content:"";position:absolute;inset:0;background:var(--sun);transform:scaleY(0);transform-origin:bottom}#kose.bas::before{transform:none;transition:transform 1.5s linear}#kose svg{position:relative}
+#kart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1040px;margin:auto}
+.kart{position:relative;height:clamp(118px,19.5cqh,210px);border-radius:28px;overflow:hidden;box-shadow:0 7px 0 #2d23502e;text-align:left}
+.kart:active{translate:0 4px;box-shadow:0 3px 0 #2d23502e}
+.kart::after{content:"";position:absolute;inset:auto -10% -38%;height:74%;border-radius:50%;background:#fff;opacity:.24}
+.kart div{position:absolute;inset:44px 10px 8px;display:flex;justify-content:center;align-items:flex-end;gap:5px;z-index:1}
+.kart div svg{width:auto!important;height:100%!important;flex:0 1 auto;min-width:0;max-width:48%}
+.kart .wlk,.kart .slp,.kart .ec,.ari .ec{display:none}
+.kart[data-e=sayi] div svg{max-width:86%}
+.hayal svg{filter:brightness(0) invert(1);opacity:.6}
+#rakam{position:absolute;z-index:1;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 66px);text-align:center;font-weight:700;font-size:clamp(84px,min(34cqw,19cqh),190px);line-height:1;text-shadow:4px 6px 0 #ffffff8c;opacity:0;pointer-events:none}
+#rakam.ac{opacity:1;animation:rak .9s cubic-bezier(.22,1,.36,1)}
+@keyframes rak{from{opacity:0;transform:translateY(18%) scale(.8)}}
+.kart b{position:absolute;z-index:2;left:14px;right:10px;top:11px;font-size:clamp(17px,4.6cqw,25px);line-height:1.1}
+@container (min-width:640px){#kart{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.kart{height:clamp(130px,34cqh,270px)}}
+dialog{border:0;padding:0;width:min(640px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 auto;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+dialog::backdrop{background:#2d2350b0}
+.ust{position:sticky;top:0;z-index:2;background:var(--sky);display:flex;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) 18px 12px}
+.ust h2{margin:0;font-size:25px}.ust button{min-height:46px;padding:0 20px;border-radius:23px;background:var(--ink);color:#fff}
+.ic{padding:4px 18px 40px}.ic h3{margin:26px 0 8px;font-size:19px}.ic p{margin:6px 0;font-size:15.5px}
+.sec{display:flex;flex-wrap:wrap;gap:8px}
+.sec button,.kay button{min-height:46px;padding:0 17px;border-radius:23px;background:#dff1f7}
+.sec [aria-pressed=true]{background:var(--ink);color:#fff}
+details{border-radius:18px;background:#eef8fb;margin:8px 0;padding:0 14px}summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.kay{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 0;border-top:1px solid #c9e2ea}.kay span{flex:1 1 130px;font-size:16px}
+.kay button,.kay label{min-height:44px;padding:0 13px;border-radius:22px;background:#fff;font-size:15px;display:inline-flex;align-items:center;cursor:pointer}
+.kay .var{background:var(--leaf);color:#fff}.kay .kaydet.on{background:#c9303f;color:#fff}
+.kay input{position:absolute;opacity:0;width:1px;height:1px}.kay label:focus-within{outline:3px solid var(--ink)}
+#mesaj{position:sticky;bottom:10px;margin:14px 0 0;padding:12px 16px;border-radius:18px;background:var(--ink);color:#fff}
+#bit{position:absolute;inset:0;z-index:140}
+#bit button{position:absolute;left:50%;translate:-50% 0;bottom:18px;min-height:46px;padding:0 20px;border-radius:23px;background:#ffffff2b;color:#fff;font-size:15px;white-space:nowrap}
+#bit button.bas{background:#ffffff70}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.o,.b,#boya{transition-duration:.01s!important}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="ilmek" width="9" height="8" patternUnits="userSpaceOnUse"><path d="M1 1l3.500 4L8 1" fill="none" stroke="#2d2350" stroke-width="1.300" opacity=".17"/></pattern></defs></svg>
+<main id="sahne">
+<div class="kat" id="gun"></div><div class="kat" id="gece"></div><div class="kat" id="boya"></div>
+<div id="rakam" aria-hidden="true"></div><div class="kat" id="oyun"></div><div class="kat" id="yagmur" hidden></div>
+<button class="duy" id="yazi" hidden></button><div id="kelime" aria-live="polite"></div>
+<button class="yuv" id="evb" aria-label="Ana ekran" hidden><svg viewBox="0 0 30 30" fill="none" stroke="#2d2350" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><path d="M3 15L15 4l12 11M7 13v13h16V13"/></svg></button>
+<button class="yuv" id="geri" aria-label="Önceki" hidden><svg viewBox="0 0 30 30" fill="none" stroke="#2d2350" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"><path d="M19 5L9 15l10 10"/></svg></button>
+<button class="yuv" id="ileri" aria-label="Sonraki" hidden><span class="ari"></span><svg viewBox="0 0 30 30" fill="none" stroke="#2d2350" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"><path d="M11 5l10 10-10 10"/></svg></button>
+<div id="nokta" aria-hidden="true"></div>
+<section id="ev"><header><h1>MumuMumu Bahçesi</h1><button class="yuv" id="kose" aria-label="Ebeveyn köşesi, basılı tut"><svg viewBox="0 0 30 30" fill="none" stroke="#2d2350" stroke-width="3" stroke-linecap="round"><path d="M3 8h13M23 8h4M3 22h4M14 22h13"/><circle cx="19.500" cy="8" r="3.500"/><circle cx="10.500" cy="22" r="3.500"/></svg></button></header><div id="kart"></div></section>
+<section id="bit" hidden><button id="uyan">Ebeveyn: 2 saniye basılı tut</button></section>
+</main>
+<dialog id="ayar" aria-labelledby="ab"><div class="ust"><h2 id="ab">Ebeveyn köşesi</h2><button id="kapat">Kapat</button></div>
+<div class="ic">
+<h3>Dil</h3><div class="sec" data-a="dil"><button data-v="en">English</button><button data-v="tr">Türkçe</button></div>
+<h3>Ses</h3><div class="sec" data-a="ses" id="sesler"></div><p>Dokununca örneği duyarsınız. Kadın sesi yalnızca İngilizcededir. Kendi kaydınız olan kelimede her zaman sizin sesiniz çalar.</p>
+<h3>Konuşma hızı</h3><div class="sec" data-a="hiz"><button data-v="0.7">Çok yavaş</button><button data-v="0.8">Yavaş</button><button data-v="0.95">Normal</button></div>
+<h3>Balon sayısı</h3><div class="sec" data-a="balon"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+<h3>Kaça kadar sayalım</h3><div class="sec" data-a="say"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div>
+<h3>Oyun süresi</h3><div class="sec" data-a="sure"><button data-v="5">5 dakika</button><button data-v="10">10 dakika</button><button data-v="15">15 dakika</button></div>
+<h3>Kendi sesiniz</h3><p>Kelimeyi ve yanındaki kısa cümleyi yumuşak bir sesle söyleyin. Kayıtlar yalnızca bu cihazda, bu tarayıcıda durur. Mikrofon açılmazsa telefonun ses kaydedicisiyle çekip “Dosya” ile ekleyin.</p><div id="kayitlar"></div>
+<h3>Neler değişti</h3><p><b>Sürüm 1.3</b></p><p>İngilizcede yeni, yumuşak bir kadın sesi var. İnternet yavaşken de hemen konuşur.</p><p><b>Sürüm 1.2</b></p><p>Yeni oyun: Sayılar. Dokundukça arılar, kediler, havuçlar, balonlar ve toplar birlikte sayılır. Kaça kadar sayılacağı buradan seçilir.</p><p><b>Sürüm 1.1</b></p><p>Hayvanlar artık gerçek sesleriyle konuşuyor. Arabanın kornası, suyun ve havucun sesi de gerçek kayıt.</p><p><b>Sürüm 1.0</b></p><p>Balonlar ve 10 hayvanla iki oyun, beş hareketli hikaye, örgü aslan ile tavşan, daha yumuşak ses, kendi sesini ekleme ve süre bitince uyku ekranı.</p>
+<h3>Ses kaynakları</h3><p>Hepsi serbest kullanıma açık (CC0) kayıtlardır: DrDufus, peridactyloptrix, JosephSardin, ivolipa, DrMaysta, mikewest, foxen10, felix.blume, sonicmariobrotha, AntumDeluge, Adam_N. İngilizce kadın sesi Kokoro (Apache 2.0) ile üretildi. Yazı tipi Grandstander (SIL OFL 1.1).</p>
+<p><claude-share></claude-share></p>
+<div id="mesaj" role="status" hidden></div>
+</div></dialog>
+<script src="cizim.js"></script><script src="icerik.js"></script><script src="uygulama.js"></script>
+</body></html>
