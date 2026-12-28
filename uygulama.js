@@ -214,3 +214,9 @@ $('yagmur').innerHTML=Array.from({length:34},(_,i)=>`<i class="damla" style="lef
 window.speechSynthesis?.getVoices();sesCiz();evAc();if(!A.tanit)$('tanit').showModal();
 if('serviceWorker' in navigator&&self===top&&/github\.io$|^127\.0\.0\.1$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+{
+// sayaç: yalnızca "+1" gönderir. Kimlik, çerez, kayıt ya da cihaz bilgisi yollanmaz; cihazda sadece son sayılan gün tutulur.
+const say=ilk=>{if(!location.hostname.endsWith('.github.io')||navigator.webdriver)return;const g=new Date(Date.now()+108e5).toISOString().slice(0,10),yolla=k=>fetch(`https://abacus.jasoncameron.dev/hit/mumumumu-bahcesi-web/${k}-${g}`,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}).catch(()=>{});
+ let yeni=true;try{yeni=localStorage.getItem('mumu-sayac')!==g;localStorage.setItem('mumu-sayac',g)}catch{}if(ilk||yeni)yolla('giris');if(yeni)yolla('cihaz')};
+say(true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)say(false)});
+}
